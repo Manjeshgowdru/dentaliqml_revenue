@@ -18,7 +18,7 @@ const C = {
   indL:    "#7B87E8",
   tea:     "#0891B2",
   teaD:    "#0670A0",
-  grn:     "#059669",  grnL: "#047857",
+  grn:     "#0596682a",  grnL: "#047857",
   amb:     "#B45309",  ambL: "#92400E",
   red:     "#DC2626",  redL: "#B91C1C",
   tx1:     "#111827",
@@ -80,6 +80,30 @@ const TREES = {
 /* Procedure base log-odds — lower proc_idx = safer procedure */
 const PROC_LO = [-2.1, -1.5, -0.9, -0.3, 0.4];
 
+async function callRealAPI(appointment) {
+  try {
+    const response = await fetch("https://dental-iq-api.onrender.com/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        age:            appointment.age,
+        age_group:      appointment.age < 18 ? 0 : appointment.age < 25 ? 1 : appointment.age < 35 ? 2 : appointment.age < 50 ? 3 : 4,
+        lead_time_days: appointment.lead_time_days,
+        day_of_week:    appointment.day_of_week,
+        sms_received:   appointment.sms_confirmed ? 1 : 0,
+        scholarship:    0,
+        hipertension:   0,
+        diabetes:       0,
+        alcoholism:     0,
+        handcap:        0
+      })
+    });
+    const data = await response.json();
+    return data.noshow_probability;
+  } catch (e) {
+    return predict(appointment);
+  }
+}
 function predict(p) {
   const f = {
     proc:  p.proc_idx,
